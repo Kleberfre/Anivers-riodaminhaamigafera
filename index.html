@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sua Luz no Infinito 🌠</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Raleway:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --gold: #ffae00; --cyan: #00f2ff; --white: #ffffff; }
+        body, html { margin: 0; padding: 0; background: #000; overflow: hidden; font-family: 'Raleway', sans-serif; color: var(--white); touch-action: none; }
+        
+        /* TELA DE INÍCIO */
+        #overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #0a0a12 0%, #000 100%);
+            z-index: 5000; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            cursor: pointer; transition: 2s ease;
+        }
+        .star-trigger { width: 15px; height: 15px; background: #fff; border-radius: 50%; box-shadow: 0 0 40px 15px #fff; animation: pulse 2s infinite; }
+        .instruction { margin-top: 35px; letter-spacing: 6px; opacity: 0.6; font-size: 0.7rem; text-transform: uppercase; color: white; animation: blink 2s infinite; }
+
+        @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(2.8); opacity: 1; } }
+        @keyframes blink { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.8; } }
+
+        /* INTERFACE PRINCIPAL */
+        #main-ui {
+            position: absolute; width: 100%; height: 100%; text-align: center;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 100; opacity: 0; transition: 3s; pointer-events: none;
+        }
+        h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.2rem, 8vw, 3.8rem); margin: 0; letter-spacing: 5px; text-shadow: 0 0 30px var(--gold); }
+        .sub-phrase { font-size: 1.3rem; color: var(--cyan); margin-top: 15px; font-weight: 300; letter-spacing: 2px; height: 1.5rem; }
+
+        #timer-box { 
+            margin: 40px 0; padding: 25px; background: rgba(255,255,255,0.05); 
+            border-radius: 20px; backdrop-filter: blur(10px); 
+            border: 1px solid rgba(255,255,255,0.1); width: 90%; max-width: 500px; 
+        }
+        #timer { font-size: clamp(1.4rem, 6vw, 2.4rem); font-weight: 300; letter-spacing: 1px; }
+
+        .btn-open {
+            margin-top: 25px; padding: 15px 40px; border: 1px solid white;
+            background: none; color: white; cursor: pointer;
+            border-radius: 50px; transition: 0.5s; pointer-events: auto; letter-spacing: 2px;
+        }
+
+        /* SEGUNDO MENU (GALAXY PANEL) */
+        #gallery-panel {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); 
+            z-index: 1500; display: none; overflow: hidden; backdrop-filter: blur(8px);
+        }
+        #galaxy-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1510; pointer-events: none; }
+
+        .panel-header { 
+            position: absolute; 
+            top: 50px; 
+            width: 100%; 
+            text-align: center; 
+            z-index: 1700; 
+            padding: 0 20px;
+            box-sizing: border-box;
+            pointer-events: none;
+        }
+        .top-phrase-title { 
+            font-family: 'Playfair Display', serif; 
+            font-size: 1rem; 
+            color: var(--gold); 
+            letter-spacing: 3px; 
+            text-transform: uppercase; 
+            margin-bottom: 10px;
+        }
+        .top-phrase-content { 
+            font-size: 0.85rem; 
+            line-height: 1.4;
+            max-width: 600px;
+            margin: 0 auto;
+            color: rgba(255,255,255,0.9);
+            font-weight: 300;
+        }
+
+        .orbit-photo {
+            position: absolute; width: 100px; height: 100px; border-radius: 50%;
+            border: 2px solid white; object-fit: cover;
+            box-shadow: 0 0 20px rgba(255,255,255,0.5);
+            z-index: 1600; transform: translate(-50%, -50%); pointer-events: auto;
+        }
+
+        .panel-footer { position: absolute; bottom: 30px; width: 100%; text-align: center; z-index: 1700; padding: 0 20px; box-sizing: border-box; pointer-events: none; }
+        .footer-text { font-size: 0.8rem; color: #aaa; font-style: italic; }
+
+        .btn-close { 
+            position: fixed; top: 15px; right: 15px; background: none; 
+            border: none; color: white; font-size: 2rem; cursor: pointer; z-index: 1800; 
+        }
+
+        canvas#particle-canvas { display: block; filter: blur(0.6px); position: absolute; top:0; left:0; z-index: 5; }
+    </style>
+</head>
+<body>
+
+    <div id="overlay" onclick="ignite()">
+        <div class="star-trigger"></div>
+        <p class="instruction">Toque na estrela para iniciar</p>
+    </div>
+
+    <div id="main-ui">
+        <h1 id="title"></h1>
+        <div id="sub-title" class="sub-phrase"></div>
+        <div id="timer-box">
+            <div style="font-size: 0.7rem; letter-spacing: 3px; opacity: 0.6; margin-bottom: 10px;">O UNIVERSO CELEBRA VOCÊ HÁ:</div>
+            <div id="timer">Calculando tempo estelar...</div>
+        </div>
+        <button class="btn-open" onclick="openGallery()">EXPLORAR GALÁXIA</button>
+    </div>
+
+    <div id="gallery-panel">
+        <button class="btn-close" onclick="closeGallery()">×</button>
+        
+        <div class="panel-header">
+            <div class="top-phrase-title">Para Uma Estrela</div>
+            <div class="top-phrase-content">
+                Hoje você completa mais um ano de vida. Que sua caminhada seja iluminada, abençoada e repleta de conquistas, pois você é merecedora de cada uma delas. Obrigado por tudo, por sua amizade e por ser essa pessoa incrível. Feliz Aniversário!
+                " É MUITO É VACA KKKK"
+                  
+                
+               </minha>
+            </div>
+        </div>
+
+        <canvas id="galaxy-canvas"></canvas>
+        
+        <img src="foto1.jpg" class="orbit-photo" id="p1">
+        <img src="foto2.jpg" class="orbit-photo" id="p2">
+        <img src="foto3.jpg" class="orbit-photo" id="p3">
+        <img src="foto4.jpg" class="orbit-photo" id="p4">
+
+        <div class="panel-footer">
+            <p class="footer-text">
+               "Mais que uma amiga,uma irmã que a vida me deu , que Deus te abençoe grandemente"
+               "Às vezes, basta apenas uma pessoa que acredite em nós para que comecemos a acreditar em nós mesmos."
+            </p>
+        </div>
+    </div>
+
+    <audio id="bgm" src="musica.mp3"loop></audio>
+    <canvas id="particle-canvas"></canvas>
+
+    <script>
+        const DATA_NASCIMENTO = "2005-04-03T00:00:00"; // Ajuste o ano se necessário
+        const canvas = document.getElementById('particle-canvas');
+        const gCanvas = document.getElementById('galaxy-canvas');
+        const ctx = canvas.getContext('2d');
+        const gCtx = gCanvas.getContext('2d');
+
+        let particles = [], stars = [], active = false, galaxyActive = false;
+        let mouse = { x: -1000, y: -1000 };
+
+        function init() { 
+            canvas.width = gCanvas.width = window.innerWidth; 
+            canvas.height = gCanvas.height = window.innerHeight; 
+        }
+
+        function updateTimer() {
+            const diff = new Date() - new Date(DATA_NASCIMENTO);
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff / 3600000) % 24);
+            const m = Math.floor((diff / 60000) % 60);
+            const s = Math.floor((diff / 1000) % 60);
+            document.getElementById('timer').innerText = `${d}d ${h}h ${m}m ${s}s`;
+        }
+
+        function ignite() {
+            document.getElementById('overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('overlay').style.display = 'none';
+                document.getElementById('main-ui').style.opacity = '1';
+                document.getElementById('main-ui').style.pointerEvents = 'auto';
+                document.getElementById('bgm').play().catch(() => {});
+                active = true;
+                setInterval(updateTimer, 1000);
+                typeWriter("FELIZ ANIVERSÁRIO", "title", 100, () => {
+                    typeWriter("Uma estrela nasceu neste dia", "sub-title", 60);
+                });
+            }, 1000);
+        }
+
+        function typeWriter(txt, id, spd, cb) {
+            let i = 0; const el = document.getElementById(id);
+            if(el) {
+                el.innerHTML = "";
+                function t() { if(i < txt.length) { el.innerHTML += txt.charAt(i); i++; setTimeout(t, spd); } else if(cb) cb(); }
+                t();
+            }
+        }
+
+        function openGallery() { 
+            document.getElementById('gallery-panel').style.display = 'block'; 
+            galaxyActive = true;
+            stars = [];
+            for(let i=0; i<400; i++) {
+                stars.push({ a: Math.random()*Math.PI*2, d: Math.random()*(window.innerWidth/1.5), s: 0.002+Math.random()*0.003, size: Math.random()*2 });
+            }
+            requestAnimationFrame(animateGalaxy);
+        }
+
+        function closeGallery() { 
+            document.getElementById('gallery-panel').style.display = 'none'; 
+            galaxyActive = false;
+        }
+
+        function animateGalaxy() {
+            if(!galaxyActive) return;
+            gCtx.clearRect(0, 0, gCanvas.width, gCanvas.height);
+            const cx = gCanvas.width/2, cy = gCanvas.height/2 + 50, time = Date.now()*0.0005;
+
+            stars.forEach((s, i) => {
+                s.a += s.s;
+                let tx = cx + Math.cos(s.a)*s.d, ty = cy + Math.sin(s.a)*(s.d*0.5);
+                gCtx.fillStyle = i % 2 === 0 ? "#00f2ff" : "white";
+                gCtx.beginPath(); gCtx.arc(tx,ty,s.size,0,6.28); gCtx.fill();
+
+                if(i < 4) {
+                    const img = document.getElementById(`p${i+1}`);
+                    if(img) {
+                        const ang = time + (i*Math.PI/2);
+                        const orbitX = window.innerWidth < 600 ? 120 : 250;
+                        const orbitY = orbitX * 0.5;
+                        img.style.left = (cx + Math.cos(ang)*orbitX) + "px";
+                        img.style.top = (cy + Math.sin(ang)*orbitY) + "px";
+                    }
+                }
+            });
+            requestAnimationFrame(animateGalaxy);
+        }
+
+        class Particle {
+            constructor() {
+                this.x = canvas.width/2; this.y = canvas.height/2;
+                const a = Math.random()*6.28, s = Math.random()*7+1;
+                this.vx = Math.cos(a)*s; this.vy = Math.sin(a)*s;
+                this.r = Math.random()*2.5; this.c = `hsl(${Math.random()*40+20}, 80%, 70%)`;
+                this.a = 1;
+            }
+            update() { this.x += this.vx; this.y += this.vy; this.a -= 0.006; }
+            draw() { ctx.globalAlpha = this.a; ctx.fillStyle = this.c; ctx.beginPath(); ctx.arc(this.x,this.y,this.r,0,6.28); ctx.fill(); }
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(0,0,canvas.width,canvas.height);
+            if(active && Math.random()<0.25) particles.push(new Particle());
+            particles.forEach((p,i) => { p.update(); p.draw(); if(p.a<=0) particles.splice(i,1); });
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        window.addEventListener('touchmove', e => { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; });
+        window.addEventListener('resize', init);
+        init(); animate();
+    </script>
+</body>
+</html>
